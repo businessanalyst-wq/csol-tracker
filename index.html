@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSOL 2026 — Team Responsibilities Tracker</title>
+<style>
+  :root {
+    --blue-bg:#E6F1FB;--blue:#185FA5;--green-bg:#EAF3DE;--green:#3B6D11;
+    --amber-bg:#FAEEDA;--amber:#854F0B;--purple-bg:#EEEDFE;--purple:#534AB7;
+    --pink-bg:#FBEAF0;--pink:#993556;--teal-bg:#E1F5EE;--teal:#0F6E56;
+    --coral-bg:#FAECE7;--coral:#993C1D;--bg:#F8F9FA;--surface:#FFFFFF;
+    --border:#E2E8F0;--border2:#CBD5E1;--text:#1E293B;--muted:#64748B;--hint:#94A3B8;
+    --success-bg:#D1FAE5;--success:#065F46;--warn-bg:#FEF3C7;--warn:#92400E;
+    --danger-bg:#FEE2E2;--danger:#991B1B;--radius:10px;--radius-sm:6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .header{background:#0F2744;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .header-left{display:flex;align-items:center;gap:14px}
+  .logo{width:40px;height:40px;background:#F59E0B;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0F2744;flex-shrink:0}
+  .header-title{color:#fff;font-size:18px;font-weight:600}
+  .header-sub{color:#94A3B8;font-size:13px;margin-top:2px}
+  .save-badge{font-size:11px;padding:5px 12px;border-radius:20px;background:#1E3A5F;color:#94A3B8;display:flex;align-items:center;gap:6px}
+  .save-dot{width:7px;height:7px;border-radius:50%;background:#10B981;flex-shrink:0}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:1.5rem 2rem 0}
+  .stat{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .stat-val{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+  .stat-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  .filters{padding:1.25rem 2rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .filters-label{font-size:12px;color:var(--muted);margin-right:4px}
+  .filter-btn{font-size:12px;padding:5px 14px;border:0.5px solid var(--border2);border-radius:20px;background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+  .filter-btn:hover{border-color:#185FA5;color:#185FA5}
+  .filter-btn.active{background:#0F2744;color:#fff;border-color:#0F2744}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:0 2rem 2rem}
+  .card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow 0.15s}
+  .card:hover{box-shadow:0 2px 12px rgba(0,0,0,0.07)}
+  .card-header{padding:14px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:flex-start;gap:12px}
+  .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+  .card-info{flex:1;min-width:0}
+  .card-name{font-size:14px;font-weight:600;color:var(--text)}
+  .card-role{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .dept-row{display:flex;align-items:center;gap:6px;margin-top:5px}
+  .dept-badge{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:500}
+  .status-pill{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;flex-shrink:0;margin-left:auto}
+  .pill-ok{background:var(--success-bg);color:var(--success)}
+  .pill-warn{background:var(--warn-bg);color:var(--warn)}
+  .pill-danger{background:var(--danger-bg);color:var(--danger)}
+  .card-body{padding:12px 16px}
+  .section-label{font-size:10px;font-weight:600;color:var(--hint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+  .task{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border)}
+  .task:last-of-type{border-bottom:none}
+  .cb{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all 0.15s}
+  .cb.done{background:#059669;border-color:#059669}
+  .cb.done::after{content:'✓';color:white;font-size:10px;font-weight:700}
+  .task-text{font-size:12px;color:var(--text);line-height:1.45;flex:1;cursor:pointer}
+  .task-text.done{color:var(--hint);text-decoration:line-through}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:2px;background:#059669;transition:width 0.3s}
+  .progress-label{font-size:11px;color:var(--hint);margin-top:4px}
+  .info-banner{background:#E6F1FB;border:0.5px solid #185FA5;border-radius:var(--radius);margin:1rem 2rem 0;padding:10px 16px;font-size:12px;color:#185FA5;display:flex;align-items:center;gap:8px}
+  .footer{text-align:center;padding:2rem;color:var(--hint);font-size:12px;border-top:0.5px solid var(--border);margin-top:1rem}
+  @media(max-width:600px){
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr;padding:0 1rem 2rem}
+    .filters{padding:1rem}
+    .header{padding:1rem}
+    .summary{padding:1rem 1rem 0}
+    .info-banner{margin:1rem 1rem 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">☀</div>
+    <div>
+      <div class="header-title">CSOL 2026 — Team Responsibilities Tracker</div>
+      <div class="header-sub">Carnaval del Sol &amp; Latin American Experience · June 27–29, 2026</div>
+    </div>
+  </div>
+  <div class="save-badge">
+    <div class="save-dot"></div>
+    <span>Progress saved on this device</span>
+  </div>
+</div>
+
+<div class="info-banner">
+  ℹ️ Check off your tasks as you complete them. Your progress is saved automatically on <strong>this device</strong> — report your status in the weekly meeting with Paola.
+</div>
+
+<div class="summary">
+  <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">Team members</div></div>
+  <div class="stat"><div class="stat-val" id="s-tasks">0</div><div class="stat-lbl">Responsibilities</div></div>
+  <div class="stat"><div class="stat-val" id="s-done">0</div><div class="stat-lbl">Completed</div></div>
+  <div class="stat"><div class="stat-val" id="s-pct">0%</div><div class="stat-lbl">Overall progress</div></div>
+</div>
+
+<div class="filters">
+  <span class="filters-label">Filter by team:</span>
+  <div id="filter-row"></div>
+</div>
+
+<div class="grid" id="cards"></div>
+<div class="footer">Latincouver · CSOL 2026 · For internal use only</div>
+
+<script>
+const DEPTS={
+  direction:{label:'Direction',bg:'#E6F1FB',color:'#185FA5'},
+  finance:  {label:'Finance',  bg:'#EAF3DE',color:'#3B6D11'},
+  logistics:{label:'Logistics',bg:'#FAEEDA',color:'#854F0B'},
+  projects: {label:'Projects', bg:'#EEEDFE',color:'#534AB7'},
+  marketing:{label:'Marketing',bg:'#FBEAF0',color:'#993556'},
+  programs: {label:'Programs', bg:'#E1F5EE',color:'#0F6E56'},
+  sales:    {label:'Sales',    bg:'#FAECE7',color:'#993C1D'},
+  grants:   {label:'Grants',  bg:'#E1F5EE',color:'#0F6E56'},
+  hr:       {label:'HR',       bg:'#EEEDFE',color:'#534AB7'},
+};
+
+const DEFAULT_PEOPLE=[
+  {id:'paola',name:'Paola Murillo',initials:'PM',role:'Director of Festival',deptKey:'direction',tasks:['Oversee all teams and areas of the festival','Manage relationships with the government and the City of Vancouver','Attend meetings with strategic sponsors and partners','Make final decisions on the event when conflicts arise','Receive escalations from Paloma, Pilar and area leaders','Actively promote tickets and the festival on social media and with contacts','Prepare weekly meeting agenda until the event']},
+  {id:'menilson',name:'Menilson Menezes',initials:'MM',role:'Executive Assistant',deptKey:'direction',tasks:['Manage VIP guest list and welcome guests at the VIP area','Solve general problems on event day (support to Paola)','Coordinate international artist transportation (under Paloma\'s direction)','Organize street promotion activations (Italian Day, Gastown, etc.)','Complete office supplies inventory and automate it with Ruth and Fabian','Coordinate installation of the new exterior banner at the office','Follow up on guest list for VIP events','Finalize Board of Directors documentation package']},
+  {id:'paloma',name:'Paloma Morales',initials:'PM2',role:'Project Manager — Entertainment Lead',deptKey:'projects',tasks:['Oversee all CSOL projects and events','Lead artist coordination (international and local)','Define who is responsible for artist logistics details (runners, drivers)','Coordinate festival experiences and activations','Receive escalations from all plaza leaders','Work directly with Pilar on logistics and operations','Ensure all CSOL programming info is updated in PMO','Prepare complete task and subtask list for CSOL']},
+  {id:'claudia-o',name:'Claudia Oyarzabal',initials:'CO',role:'Logistics Manager',deptKey:'logistics',tasks:['Execute operational logistics for the festival','Coordinate the logistics team (Fernanda, Nacho, Sue)','Inform Mariela exactly what print materials are needed and where each item goes','Coordinate with Claudia A. for purchases and supplies','Confirm logistics for each plaza and activation','Manage Carnavalito Langley as event leader','Participate in vendor meeting on June 22','Coordinate storage move to new space','Prepare complete logistics task and subtask list for CSOL']},
+  {id:'fernanda',name:'Fernanda Santos',initials:'FS',role:'Logistic Coordinator',deptKey:'logistics',tasks:['Lead logistics for the Richmond event','Coordinate Carnavalito Surrey as project leader','Work with Coastal Health on compliance requirements','Ensure the event starts on time and runs smoothly','Coordinate with Cynthia (Surrey Girlfriends) at the event','Report any issues to Paloma during the event','Participate in vendor meeting on June 22']},
+  {id:'claudia-a',name:'Claudia Ariza',initials:'CA',role:'Finance Manager',deptKey:'finance',tasks:['Manage all CSOL and event budgets','Process artist and supplier payments','Complete purchase orders for Surrey and Chiquitzin','Finalize PVLMT claim','Coordinate with Jackie on supplies needed well in advance','Define volunteer supplies budget','Coordinate with Sophia on donations plan for event day','Finalize pending grant reports','Prepare updated cash flow']},
+  {id:'patricia',name:'Patricia Sousa',initials:'PS',role:'Finance Assistant',deptKey:'finance',tasks:['Process payroll and contractor payments','Manage accounting reconciliations and allocations','Find 2025 license fee invoice for Sophia\'s grant report','Coordinate with Claudia A. on artist and supplier payments for CSOL','Verify purchase orders processed for Surrey and Chiquitzin','Confirm Renee payment for Expo Plaza']},
+  {id:'pilar',name:'Pilar Hansen-Holm',initials:'PH',role:'Consultant — Sponsorship Manager',deptKey:'sales',tasks:['Advise Paloma and Claudia O. with historical festival knowledge','Lead general operations on event day','Manage sponsor relationships (Bell Alliance, FDU, others)','Meet with Bell Alliance and FDU to explain their CSOL space plan','Review photo and video coverage plan with Victor (based on 2017 format)','Co-lead vendor meeting on June 22','Coordinate with Claudia O. on logistics and printing details','Send each person their role description for CSOL']},
+  {id:'bianca',name:'Bianca Cruz',initials:'BC',role:'Vendor Coordinator',deptKey:'sales',tasks:['Coordinate all vendors before, during and after CSOL','Ensure vendors are happy and receive what was promised','Communicate any changes or issues to Pilar immediately','Coordinate vendors at Carnavalito Surrey and other events','Participate in vendor meeting on June 22','Prepare complete vendor care plan','Manage active and pending vendor registrations']},
+  {id:'jackie',name:'Jacqueline Leva',initials:'JL',role:'HR & Volunteers',deptKey:'hr',tasks:['Recruit 400 volunteers for CSOL','Finalize complete volunteer positions and shifts structure','Share shifts with team so everyone can invite friends and contacts','Identify positions requiring trusted people (money handling)','Manage volunteer wellbeing: water, food, safety','Organize volunteer party (possibly June 19)','Request supplies from Claudia A. well in advance — never on event day','Close summer job positions urgently','Coordinate with Paola the list of activations requiring staff']},
+  {id:'nacho',name:'Ignacio Gomez & Mike Allina',initials:'IG',role:'Soccer & Clinics Coordinator',deptKey:'projects',tasks:['Coordinate the soccer tournament at CSOL','Organize soccer clinics (target: 20 people per clinic)','Create urgent strategy to increase registrations (very low currently)','Define volunteer team for the tournament','Prepare complete equipment and space plan','Coordinate with Jackie on volunteers needed','Report registration progress weekly']},
+  {id:'taymi',name:'Taymi Clarens',initials:'TC',role:'Tribuna Latina',deptKey:'projects',tasks:['Coordinate Latin Plaza Hub as project coordinator','Co-manage Tribuna Latina with Marcela Valdes','Urgently activate match promotion (only 7 confirmed for Thursday)','Contact consulates and communities by country for each match','Work with Mariela and Paloma for activity promotion','Coordinate space access and operations during matches','Define Tribuna Latina volunteer positions with Pilar and Jackie']},
+  {id:'marcela',name:'Marcela Valdes',initials:'MV',role:'Event Assistant TL',deptKey:'projects',tasks:['Support Taymi in Tribuna Latina coordination','Contact communities and WhatsApp groups for match promotion','Call consulates to invite them to the matches','Manage Tribuna Latina artist contracts','Coordinate operational details of the space','Report to Taymi on the status of each activity']},
+  {id:'victor',name:'Victor Jurado',initials:'VJ',role:'Branding Specialist',deptKey:'marketing',tasks:['Lead photo and video coverage at CSOL (on-site)','Review coverage plan with Pilar based on 2017 format','Ensure coverage of all plazas, activations and VIP area','Coordinate team of photographers and videographers','Support branding and design of CSOL materials','Connect website forms with the Intranet (with Ruth and Fabian)','Explore nonprofit account on LinkedIn/Indeed for summer jobs']},
+  {id:'mariela',name:'Mariela Ibarra',initials:'MI',role:'Marketing & Communications',deptKey:'marketing',tasks:['Bring 25,000 people to the festival (main objective)','Lead promotion strategy, social media and street promotion','Create per-match promotion strategy for Tribuna Latina (by country)','Responsible for the entire CSOL printing process','Receive from Claudia O. the list of what to print and where each item goes','Ensure printed materials arrive at the right place on time','Coordinate activation coverage, interviews and video content','Create designs and promote LCBC networking event June 26','Onboard and orient Valeria Salinas into the team','Prepare newsletter plan (Latincouver + CSOL)','Align messages with Membership to avoid confusion']},
+  {id:'valeria',name:'Valeria Salinas',initials:'VS',role:'Marketing',deptKey:'marketing',tasks:['Join the Marketing team (transitioning from Plaza Coordinator)','Support Mariela in executing the marketing strategy','Coordinate promotion of Tribuna Latina activities','Support content creation for social media','Define specific responsibilities with Mariela this week']},
+  {id:'mkt-team',name:'Marketing Team',initials:'MT',role:'Marketing',deptKey:'marketing',tasks:['Support Mariela and Victor in executing the marketing strategy','Create and publish daily content on social media','Support flyer distribution at street activations','Document all activations with photos and video','Support preparation of materials for the Press Conference']},
+  {id:'stefhania',name:'Stefhania Nieto',initials:'SN',role:'SHE Latina',deptKey:'programs',tasks:['Lead the Chilatina space before and during CSOL','Define complete Chilatina plan (activities, volunteers, setup)','Coordinate with Paloma on space activities','Ensure a trusted person can manage Chilatina if reassigned','Coordinate Expo Plaza (September 21) — urgent sponsor sales','Review Expo Plaza budget with Claudia A.','Meet with Mariela for KAPA, Microgrants and PVLMT promotion','Continue Microgrants coordination']},
+  {id:'sofia',name:'Sofia Treminio',initials:'ST',role:'Donations',deptKey:'grants',tasks:['Manage donations on CSOL event day','Coordinate with Claudia A. on donations process (collection, counting, reporting)','Support in the Latin Queer / Latincouver info area during the festival','Connect with Ross to expand PVLMT practicums outside Kamloops','Finalize all pending grant reports','Define cash handling process for donations with Claudia A.']},
+  {id:'mariana',name:'Mariana Vargas',initials:'MAV',role:'Fun Shop',deptKey:'programs',tasks:['Coordinate the Fun Shop during CSOL','Define Fun Shop product inventory and pricing','Coordinate with Claudia A. on money handling at the Fun Shop','Recruit trusted volunteers for cash register handling','Ensure the space is ready before the festival starts']},
+];
+
+const STORAGE_KEY='csol2026_tracker_state';
+let people=JSON.parse(JSON.stringify(DEFAULT_PEOPLE));
+let state={};
+let currentFilter='all';
+
+function loadState(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){const parsed=JSON.parse(saved);state=parsed.state||{};}
+  }catch(e){}
+  people.forEach(p=>{
+    if(!state[p.id])state[p.id]=p.tasks.map(()=>false);
+    while(state[p.id].length<p.tasks.length)state[p.id].push(false);
+  });
+}
+
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({state,savedAt:new Date().toISOString()}));}catch(e){}
+}
+
+function toggle(id,idx){
+  state[id][idx]=!state[id][idx];
+  saveState();render();
+}
+
+function filter(key){currentFilter=key;renderFilters();render();}
+
+function pill(id){
+  const done=state[id].filter(Boolean).length,total=state[id].length;
+  if(!total)return '';
+  const pct=Math.round(done/total*100);
+  if(pct===100)return `<span class="status-pill pill-ok">Complete ✓</span>`;
+  if(pct>=50)return `<span class="status-pill pill-warn">${pct}%</span>`;
+  return `<span class="status-pill pill-danger">${pct}%</span>`;
+}
+
+function renderFilters(){
+  const used=['all',...Object.keys(DEPTS).filter(k=>people.some(p=>p.deptKey===k))];
+  document.getElementById('filter-row').innerHTML=used.map(k=>{
+    const label=k==='all'?'All':DEPTS[k].label;
+    return `<button class="filter-btn${currentFilter===k?' active':''}" onclick="filter('${k}')">${label}</button>`;
+  }).join('');
+}
+
+function render(){
+  const filtered=currentFilter==='all'?people:people.filter(p=>p.deptKey===currentFilter);
+  document.getElementById('cards').innerHTML=filtered.map(p=>{
+    const d=DEPTS[p.deptKey];
+    const done=state[p.id]?state[p.id].filter(Boolean).length:0;
+    const total=p.tasks.length;
+    const pct=total?Math.round(done/total*100):0;
+    const tasks=p.tasks.map((t,i)=>{
+      const isDone=state[p.id]&&state[p.id][i];
+      return `<div class="task">
+        <div class="cb${isDone?' done':''}" onclick="toggle('${p.id}',${i})"></div>
+        <span class="task-text${isDone?' done':''}" onclick="toggle('${p.id}',${i})">${t}</span>
+      </div>`;
+    }).join('');
+    return `<div class="card">
+      <div class="card-header">
+        <div class="avatar" style="background:${d.bg};color:${d.color}">${p.initials}</div>
+        <div class="card-info">
+          <div class="card-name">${p.name}</div>
+          <div class="card-role">${p.role}</div>
+          <div class="dept-row">
+            <span class="dept-badge" style="background:${d.bg};color:${d.color}">${d.label}</span>
+          </div>
+        </div>
+        ${pill(p.id)}
+      </div>
+      <div class="card-body">
+        <div class="section-label">CSOL Responsibilities</div>
+        ${tasks}
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">${done} of ${total} completed</div>
+      </div>
+    </div>`;
+  }).join('');
+  const tt=filtered.reduce((a,p)=>a+p.tasks.length,0);
+  const td=filtered.reduce((a,p)=>a+(state[p.id]?state[p.id].filter(Boolean).length:0),0);
+  document.getElementById('s-total').textContent=filtered.length;
+  document.getElementById('s-tasks').textContent=tt;
+  document.getElementById('s-done').textContent=td;
+  document.getElementById('s-pct').textContent=(tt?Math.round(td/tt*100):0)+'%';
+}
+
+window.toggle=toggle;
+window.filter=filter;
+
+loadState();
+renderFilters();
+render();
+</script>
+</body>
+</html>
